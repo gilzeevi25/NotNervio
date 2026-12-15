@@ -49,6 +49,8 @@
   const film = document.querySelector('[data-film]');
   if (film && !reduce.matches) setupFilm(film);
 
+  setupMade();
+
   const arrivals = document.querySelectorAll('[data-reveal]');
   const arrive = (el) => el.classList.add('is-in');
   if (hasIO && !reduce.matches) {
@@ -409,5 +411,42 @@
         if (inView && want && t < END) start(); else if (!inView) stop();
       }, { threshold: 0.2 }).observe(fig);
     } else if (want) start();
+  }
+
+  function setupMade() {
+    const MADE = { by: 'Gil Zeevi', tool: 'Claude Code', hours: '12', agents: '42', tokens: '936 M', tokensInWords: '936 million' };
+    const title = 'How this website was made';
+    const text = `Designed and developed by ${MADE.by} with ${MADE.tool}.`;
+    console.log(`%c NERVIO %c ${title}\n\n${text}\nAbout ${MADE.hours} hours of work, ${MADE.agents} subagents and ${MADE.tokensInWords} tokens.`,
+      'font: 600 12px/2 system-ui, sans-serif; letter-spacing: 0.2em; color: #11151c; background: #e9edf3; border-radius: 3px;',
+      'font: 500 12px/2 system-ui, sans-serif; color: inherit;');
+
+    const bottom = document.querySelector('.site-footer__bottom');
+    const copy = bottom && bottom.querySelector('.site-footer__copy');
+    if (!copy) return;
+    const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; };
+    const dot = el('button', 'made__dot');
+    dot.type = 'button';
+    dot.title = title;
+    dot.setAttribute('aria-label', title);
+    dot.setAttribute('aria-expanded', 'false');
+    dot.setAttribute('aria-controls', 'made-card');
+    const card = el('div', 'made__card');
+    card.id = 'made-card';
+    card.hidden = true;
+    const stats = el('ul', 'made__stats');
+    for (const [value, unit] of [[`${MADE.hours} h`, 'of work'], [MADE.agents, 'subagents'], [MADE.tokens, 'tokens']]) {
+      const li = el('li');
+      li.append(el('strong', '', value), el('span', '', unit));
+      stats.append(li);
+    }
+    card.append(el('p', 'made__label', title), el('p', 'made__text', text), stats);
+    copy.append(dot);
+    bottom.append(card);
+
+    const open = (yes) => { card.hidden = !yes; dot.setAttribute('aria-expanded', String(yes)); };
+    dot.addEventListener('click', () => open(card.hidden));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !card.hidden) { open(false); dot.focus(); } });
+    document.addEventListener('click', (e) => { if (!card.hidden && !card.contains(e.target) && e.target !== dot) open(false); });
   }
 })();
